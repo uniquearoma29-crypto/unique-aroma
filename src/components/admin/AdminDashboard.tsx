@@ -71,9 +71,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  const handleResetData = () => {
+  const handleResetData = async () => {
     if (window.confirm('Reset all candles, DIY kits, links, and settings to Unique Aroma original defaults?')) {
-      StorageService.resetToDefaults();
+      await StorageService.resetToDefaults();
       onRefreshData();
     }
   };

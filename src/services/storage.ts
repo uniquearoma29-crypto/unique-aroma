@@ -77,17 +77,21 @@ export const StorageService = {
     }
   },
 
-  saveProducts(products: Product[]): void {
+  async saveProducts(products: Product[]): Promise<void> {
     try {
+      const token = localStorage.getItem(STORAGE_KEYS.SESSION);
+      if (token) {
+        const response = await apiRequest('/products', { method: 'PUT', headers: { 'x-admin-session': token }, body: JSON.stringify(products) });
+        if (!response.ok) throw new Error('The server rejected the product update');
+      }
       localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-      void apiRequest('/products', { method: 'PUT', headers: { 'x-admin-session': localStorage.getItem(STORAGE_KEYS.SESSION) || '' }, body: JSON.stringify(products) });
       window.dispatchEvent(new Event('uniquearoma_products_updated'));
     } catch (e) {
       console.error('Failed to save products:', e);
     }
   },
 
-  addProduct(product: Omit<Product, 'id' | 'createdAt'>): Product {
+  async addProduct(product: Omit<Product, 'id' | 'createdAt'>): Promise<Product> {
     const products = this.getProducts();
     const newProduct: Product = {
       ...product,
@@ -95,23 +99,23 @@ export const StorageService = {
       createdAt: new Date().toISOString(),
     };
     products.unshift(newProduct);
-    this.saveProducts(products);
+    await this.saveProducts(products);
     return newProduct;
   },
 
-  updateProduct(updated: Product): void {
+  async updateProduct(updated: Product): Promise<void> {
     const products = this.getProducts();
     const index = products.findIndex((p) => p.id === updated.id);
     if (index !== -1) {
       products[index] = updated;
-      this.saveProducts(products);
+      await this.saveProducts(products);
     }
   },
 
-  deleteProduct(id: string): void {
+  async deleteProduct(id: string): Promise<void> {
     const products = this.getProducts();
     const filtered = products.filter((p) => p.id !== id);
-    this.saveProducts(filtered);
+    await this.saveProducts(filtered);
   },
 
   getSettings(): SiteSettings {
@@ -201,10 +205,19 @@ export const StorageService = {
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
   },
 
-  resetToDefaults(): void {
+  async resetToDefaults(): Promise<void> {
     localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(INITIAL_SITE_SETTINGS));
     localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(INITIAL_ANALYTICS));
+    const token = localStorage.getItem(STORAGE_KEYS.SESSION);
+    if (token) {
+      const headers = { 'x-admin-session': token };
+      await Promise.all([
+        apiRequest('/products', { method: 'PUT', headers, body: JSON.stringify(INITIAL_PRODUCTS) }),
+        apiRequest('/settings', { method: 'PUT', headers, body: JSON.stringify(INITIAL_SITE_SETTINGS) }),
+        apiRequest('/analytics/reset', { method: 'POST', headers }),
+      ]);
+    }
     window.dispatchEvent(new Event('uniquearoma_products_updated'));
     window.dispatchEvent(new Event('uniquearoma_settings_updated'));
     window.dispatchEvent(new Event('uniquearoma_analytics_updated'));

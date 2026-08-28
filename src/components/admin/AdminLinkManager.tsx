@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MessageCircle, Instagram, ExternalLink, Save, CheckCircle2, Sparkles, ShoppingBag, Users } from 'lucide-react';
 import { SiteSettings } from '../../types';
 import { StorageService } from '../../services/storage';
@@ -11,6 +11,11 @@ interface AdminLinkManagerProps {
 export const AdminLinkManager: React.FC<AdminLinkManagerProps> = ({ settings, onUpdate }) => {
   const [formData, setFormData] = useState<SiteSettings>(settings);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+
+  useEffect(() => {
+    setFormData(settings);
+  }, [settings]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,9 +23,11 @@ export const AdminLinkManager: React.FC<AdminLinkManagerProps> = ({ settings, on
       await StorageService.saveSettings(formData);
       onUpdate(formData);
       setSaveSuccess(true);
+      setSaveError(false);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch {
       setSaveSuccess(false);
+      setSaveError(true);
     }
   };
 
@@ -57,6 +64,11 @@ export const AdminLinkManager: React.FC<AdminLinkManagerProps> = ({ settings, on
           <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200 shadow-xs animate-in fade-in">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>Links Updated & Live!</span>
+          </div>
+        )}
+        {saveError && (
+          <div className="text-xs font-bold text-red-700 bg-red-50 px-3.5 py-2 rounded-xl border border-red-200">
+            Could not save links. Check your admin session and Railway database connection.
           </div>
         )}
       </div>

@@ -112,7 +112,7 @@ export const AdminInventoryManager: React.FC<AdminInventoryManagerProps> = ({
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const scentNotes = {
@@ -148,10 +148,10 @@ export const AdminInventoryManager: React.FC<AdminInventoryManagerProps> = ({
         isFeatured,
         badge: badge || undefined,
       };
-      StorageService.updateProduct(updated);
+      await StorageService.updateProduct(updated);
     } else {
       // Create
-      StorageService.addProduct({
+      await StorageService.addProduct({
         name,
         category,
         price: Number(price),
@@ -180,19 +180,19 @@ export const AdminInventoryManager: React.FC<AdminInventoryManagerProps> = ({
     onRefresh();
   };
 
-  const handleDelete = (id: string) => {
-    StorageService.deleteProduct(id);
+  const handleDelete = async (id: string) => {
+    await StorageService.deleteProduct(id);
     setDeleteConfirmId(null);
     onRefresh();
   };
 
-  const toggleStock = (p: Product) => {
-    StorageService.updateProduct({ ...p, inStock: !p.inStock });
+  const toggleStock = async (p: Product) => {
+    await StorageService.updateProduct({ ...p, inStock: !p.inStock });
     onRefresh();
   };
 
-  const toggleFeatured = (p: Product) => {
-    StorageService.updateProduct({ ...p, isFeatured: !p.isFeatured });
+  const toggleFeatured = async (p: Product) => {
+    await StorageService.updateProduct({ ...p, isFeatured: !p.isFeatured });
     onRefresh();
   };
 
