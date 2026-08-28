@@ -9,7 +9,12 @@ import { INITIAL_PRODUCTS, INITIAL_SITE_SETTINGS, INITIAL_ANALYTICS } from '../s
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } }) : null;
+const pool = process.env.DATABASE_URL ? new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+  connectionTimeoutMillis: 10000,
+  idleTimeoutMillis: 30000,
+}) : null;
 const sessions = new Set<string>();
 const adminUsername = process.env.ADMIN_USERNAME || 'admin';
 const adminPassword = process.env.ADMIN_PASSWORD || 'admin@1234';
@@ -22,7 +27,11 @@ const memoryData: Record<string, unknown> = {
 app.use(express.json({ limit: '2mb' }));
 
 async function ensureDatabase() {
-  if (!pool) return;
+  if (!pool) {
+    console.warn('DATABASE_URL is not configured; using in-memory data for this process');
+    return;
+  }
+  console.log('Connecting to PostgreSQL...');
   await pool.query(`
     CREATE TABLE IF NOT EXISTS app_data (key TEXT PRIMARY KEY, value JSONB NOT NULL);
   `);
