@@ -34,6 +34,13 @@ async function ensureDatabase() {
   for (const [key, value] of defaults) {
     await pool.query('INSERT INTO app_data (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [key, JSON.stringify(value)]);
   }
+
+  const resetMarker = await pool.query('SELECT 1 FROM app_data WHERE key = $1', ['analytics_reset_v1']);
+  if (resetMarker.rowCount === 0) {
+    const analytics = { ...INITIAL_ANALYTICS, lastUpdated: new Date().toISOString() };
+    await writeData('analytics', analytics);
+    await pool.query('INSERT INTO app_data (key, value) VALUES ($1, $2)', ['analytics_reset_v1', JSON.stringify({ appliedAt: analytics.lastUpdated })]);
+  }
 }
 
 async function readData<T>(key: string, fallback: T): Promise<T> {
