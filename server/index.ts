@@ -89,6 +89,14 @@ app.put('/api/analytics', async (req, res) => {
   try { await writeData('analytics', req.body); res.json(req.body); } catch (error) { res.status(500).json({ error: 'Unable to save analytics' }); }
 });
 
+app.post('/api/analytics/reset', requireAdmin, async (_req, res) => {
+  try {
+    const analytics = { ...INITIAL_ANALYTICS, lastUpdated: new Date().toISOString() };
+    await writeData('analytics', analytics);
+    res.json(analytics);
+  } catch (error) { res.status(500).json({ error: 'Unable to reset analytics' }); }
+});
+
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.static(path.resolve(currentDir, '../dist')));
 app.get('*', (_req, res) => res.sendFile(path.resolve(currentDir, '../dist/index.html')));

@@ -74,6 +74,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleResetAnalytics = async () => {
+    if (window.confirm('Reset WhatsApp, Instagram, catalogue, and product view counts to zero?')) {
+      await StorageService.resetAnalytics();
+      onRefreshData();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] py-8 px-4 sm:px-6 lg:px-12 text-[#4A3F35]">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -501,6 +508,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={handleResetAnalytics}
+                className="inline-flex items-center gap-2 text-xs font-bold text-red-600 hover:text-red-700"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset all click counts
+              </button>
             </div>
           )}
         </div>

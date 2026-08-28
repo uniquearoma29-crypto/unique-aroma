@@ -259,10 +259,10 @@ const EXPANDED_PRODUCTS: Product[] = Object.entries(EXPANSION_CATALOG).flatMap((
 export const INITIAL_PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXPANDED_PRODUCTS];
 
 export const INITIAL_ANALYTICS: ClickAnalytics = {
-  whatsappBuyClicks: 184,
-  whatsappCatalogClicks: 96,
-  whatsappCommunityClicks: 64,
-  instagramClicks: 215,
-  productViews: 1420,
+  whatsappBuyClicks: 0,
+  whatsappCatalogClicks: 0,
+  whatsappCommunityClicks: 0,
+  instagramClicks: 0,
+  productViews: 0,
   lastUpdated: new Date().toISOString(),
 };

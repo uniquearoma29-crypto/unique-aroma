@@ -47,6 +47,16 @@ export const StorageService = {
     localStorage.removeItem(STORAGE_KEYS.AUTH);
     window.dispatchEvent(new Event('uniquearoma_auth_updated'));
   },
+
+  async resetAnalytics(): Promise<void> {
+    const analytics = { ...INITIAL_ANALYTICS, lastUpdated: new Date().toISOString() };
+    localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(analytics));
+    await apiRequest('/analytics/reset', {
+      method: 'POST',
+      headers: { 'x-admin-session': localStorage.getItem(STORAGE_KEYS.SESSION) || '' },
+    });
+    window.dispatchEvent(new Event('uniquearoma_analytics_updated'));
+  },
   getProducts(): Product[] {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
