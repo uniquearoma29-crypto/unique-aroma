@@ -127,13 +127,18 @@ export const StorageService = {
     }
   },
 
-  saveSettings(settings: SiteSettings): void {
+  async saveSettings(settings: SiteSettings): Promise<void> {
     try {
+      const token = localStorage.getItem(STORAGE_KEYS.SESSION);
+      if (token) {
+        const response = await apiRequest('/settings', { method: 'PUT', headers: { 'x-admin-session': token }, body: JSON.stringify(settings) });
+        if (!response.ok) throw new Error('The server rejected the settings update');
+      }
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
-      void apiRequest('/settings', { method: 'PUT', headers: { 'x-admin-session': localStorage.getItem(STORAGE_KEYS.SESSION) || '' }, body: JSON.stringify(settings) });
       window.dispatchEvent(new Event('uniquearoma_settings_updated'));
     } catch (e) {
       console.error('Failed to save settings:', e);
+      throw e;
     }
   },
 

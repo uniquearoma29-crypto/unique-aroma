@@ -59,12 +59,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setSettingsForm(settings);
   }, [settings]);
 
-  const handleSaveSettings = (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    StorageService.saveSettings(settingsForm);
-    onRefreshData();
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+    try {
+      await StorageService.saveSettings(settingsForm);
+      onRefreshData();
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch {
+      setSaveSuccess(false);
+    }
   };
 
   const handleResetData = () => {

@@ -12,12 +12,16 @@ export const AdminLinkManager: React.FC<AdminLinkManagerProps> = ({ settings, on
   const [formData, setFormData] = useState<SiteSettings>(settings);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    StorageService.saveSettings(formData);
-    onUpdate(formData);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+    try {
+      await StorageService.saveSettings(formData);
+      onUpdate(formData);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch {
+      setSaveSuccess(false);
+    }
   };
 
   const cleanPhone = formData.whatsappNumber.replace(/[^0-9]/g, '');
