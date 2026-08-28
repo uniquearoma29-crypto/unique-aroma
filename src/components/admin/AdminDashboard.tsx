@@ -28,7 +28,6 @@ interface AdminDashboardProps {
   analytics: ClickAnalytics;
   onRefreshData: () => void;
   onExitAdmin: () => void;
-  onOpenDeliverables: () => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -37,7 +36,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   analytics,
   onRefreshData,
   onExitAdmin,
-  onOpenDeliverables,
 }) => {
   type AdminTab = 'links' | 'inventory' | 'analytics' | 'settings';
   const [activeTab, setActiveTab] = useState<AdminTab>(() => {
@@ -97,14 +95,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={onOpenDeliverables}
-              className="font-sans inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider border border-white/20 transition-all"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-              <span>Deliverables & SQL</span>
-            </button>
-
             <button
               onClick={onExitAdmin}
               className="font-sans inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#c49f2e] text-[#3B2D26] text-xs font-bold uppercase tracking-wider shadow transition-all"

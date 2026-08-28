@@ -9,16 +9,15 @@ interface AdminAuthModalProps {
 
 export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({ onSuccess, onCancel }) => {
   const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const configuredPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'aroma2025';
-    if (password === configuredPassword) {
-      StorageService.setAdminAuthenticated(true);
+    if (await StorageService.login(username, password)) {
       onSuccess();
     } else {
-      setError('Invalid admin passkey.');
+      setError('Invalid username or password.');
     }
   };
 
@@ -55,6 +54,21 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({ onSuccess, onCan
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block sans text-xs font-bold uppercase tracking-wider text-[#4A3F35] mb-1.5">
+              Username
+            </label>
+            <input
+              type="text"
+              placeholder="Enter username..."
+              value={username}
+              onChange={(e) => { setUsername(e.target.value); setError(''); }}
+              className="w-full px-4 py-3 bg-[#F9F6F1] border border-[#E8E1D5] rounded-lg text-xs text-[#4A3F35] focus:outline-none focus:border-[#D4AF37] sans"
+              autoComplete="username"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block sans text-xs font-bold uppercase tracking-wider text-[#4A3F35] mb-1.5">
               Admin Passkey / Master Secret
             </label>
             <div className="relative">
@@ -72,23 +86,6 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({ onSuccess, onCan
                 required
               />
             </div>
-          </div>
-
-          {/* Quick Demo Hint */}
-          <div className="p-3 bg-[#F9F6F1] rounded-lg border border-[#E8E1D5] text-xs flex items-center justify-between sans">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-[#D4AF37] block tracking-wider">Quick Demo Passkey</span>
-              <code className="text-xs font-mono font-bold text-[#4A3F35]">
-                {import.meta.env.VITE_ADMIN_PASSWORD ? 'Configured in environment' : 'aroma2025 (demo only)'}
-              </code>
-            </div>
-            <button
-              type="button"
-              onClick={handleQuickDemoFill}
-              className="text-xs text-[#D4AF37] hover:text-[#4A3F35] underline font-bold"
-            >
-              Fill Code
-            </button>
           </div>
 
           <div className="pt-2 flex flex-col gap-2">

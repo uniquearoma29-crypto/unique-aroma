@@ -5,9 +5,8 @@ import { BrandMark } from './BrandMark';
 
 interface NavbarProps {
   settings: SiteSettings;
-  currentView: 'home' | 'products' | 'why' | 'admin' | 'deliverables';
-  onNavigate: (view: 'home' | 'products' | 'why' | 'admin' | 'deliverables', category?: string) => void;
-  onOpenDeliverables: () => void;
+  currentView: 'home' | 'products' | 'why' | 'admin';
+  onNavigate: (view: 'home' | 'products' | 'why' | 'admin', category?: string) => void;
   onTrackClick: (type: 'whatsappBuy' | 'whatsappCatalog' | 'whatsappCommunity' | 'instagram') => void;
 }
 
@@ -15,7 +14,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   settings,
   currentView,
   onNavigate,
-  onOpenDeliverables,
   onTrackClick,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

@@ -19,7 +19,6 @@ import { FloatingStickyActions } from './components/public/FloatingStickyActions
 import { Footer } from './components/public/Footer';
 import { AdminAuthModal } from './components/admin/AdminAuthModal';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { DeliverablesModal } from './components/DeliverablesModal';
 
 export default function App() {
   const getViewFromPath = (): 'home' | 'products' | 'why' | 'admin' => {
@@ -29,14 +28,13 @@ export default function App() {
     return 'home';
   };
 
-  const [currentView, setCurrentView] = useState<'home' | 'products' | 'why' | 'admin' | 'deliverables'>(getViewFromPath);
+  const [currentView, setCurrentView] = useState<'home' | 'products' | 'why' | 'admin'>(getViewFromPath);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [products, setProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<SiteSettings>(StorageService.getSettings());
   const [analytics, setAnalytics] = useState<ClickAnalytics>(StorageService.getAnalytics());
   const [isAdminAuth, setIsAdminAuth] = useState<boolean>(StorageService.isAdminAuthenticated());
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const [isDeliverablesOpen, setIsDeliverablesOpen] = useState<boolean>(false);
 
   // Sync state from storage
   const refreshAllData = () => {
@@ -48,6 +46,7 @@ export default function App() {
 
   useEffect(() => {
     refreshAllData();
+    void StorageService.hydrateFromApi();
 
     const handlePopState = () => setCurrentView(getViewFromPath());
     window.addEventListener('popstate', handlePopState);
@@ -71,11 +70,7 @@ export default function App() {
     };
   }, []);
 
-  const handleNavigate = (view: 'home' | 'products' | 'why' | 'admin' | 'deliverables', category?: string) => {
-    if (view === 'deliverables') {
-      setIsDeliverablesOpen(true);
-      return;
-    }
+  const handleNavigate = (view: 'home' | 'products' | 'why' | 'admin', category?: string) => {
     if (category) {
       setActiveCategory(category);
       setCurrentView('products');
@@ -101,7 +96,6 @@ export default function App() {
         settings={settings}
         currentView={currentView}
         onNavigate={handleNavigate}
-        onOpenDeliverables={() => setIsDeliverablesOpen(true)}
         onTrackClick={(t) => handleTrackClick(t)}
       />
 
@@ -249,7 +243,6 @@ export default function App() {
                 analytics={analytics}
                 onRefreshData={refreshAllData}
                 onExitAdmin={() => handleNavigate('home')}
-                onOpenDeliverables={() => setIsDeliverablesOpen(true)}
               />
             ) : (
               <AdminAuthModal
@@ -275,12 +268,6 @@ export default function App() {
         settings={settings}
         onClose={() => setQuickViewProduct(null)}
         onTrackClick={(t) => handleTrackClick(t)}
-      />
-
-      {/* Code Architecture & Deliverables Modal */}
-      <DeliverablesModal
-        isOpen={isDeliverablesOpen}
-        onClose={() => setIsDeliverablesOpen(false)}
       />
 
       {/* Limited Footer */}

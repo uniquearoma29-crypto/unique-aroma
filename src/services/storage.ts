@@ -7,9 +7,46 @@ const STORAGE_KEYS = {
   SETTINGS: 'uniquearoma_settings_v2',
   ANALYTICS: 'uniquearoma_analytics_v2',
   AUTH: 'uniquearoma_admin_auth_v2',
+  SESSION: 'uniquearoma_admin_session_v1',
 };
 
+const apiRequest = (path: string, options: RequestInit = {}) => fetch(`/api${path}`, {
+  ...options,
+  headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+});
+
 export const StorageService = {
+  async hydrateFromApi(): Promise<void> {
+    try {
+      const response = await apiRequest('/bootstrap');
+      if (!response.ok) return;
+      const data = await response.json();
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(data.products));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(data.settings));
+      localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(data.analytics));
+      window.dispatchEvent(new Event('uniquearoma_products_updated'));
+      window.dispatchEvent(new Event('uniquearoma_settings_updated'));
+      window.dispatchEvent(new Event('uniquearoma_analytics_updated'));
+    } catch { /* Local defaults keep the storefront usable during offline development. */ }
+  },
+
+  async login(username: string, password: string): Promise<boolean> {
+    const response = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+    if (!response.ok) return false;
+    const { token } = await response.json();
+    localStorage.setItem(STORAGE_KEYS.SESSION, token);
+    localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+    window.dispatchEvent(new Event('uniquearoma_auth_updated'));
+    return true;
+  },
+
+  async logout(): Promise<void> {
+    const token = localStorage.getItem(STORAGE_KEYS.SESSION);
+    if (token) await apiRequest('/auth/logout', { method: 'POST', headers: { 'x-admin-session': token } });
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    localStorage.removeItem(STORAGE_KEYS.AUTH);
+    window.dispatchEvent(new Event('uniquearoma_auth_updated'));
+  },
   getProducts(): Product[] {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
@@ -33,6 +70,7 @@ export const StorageService = {
   saveProducts(products: Product[]): void {
     try {
       localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+      void apiRequest('/products', { method: 'PUT', headers: { 'x-admin-session': localStorage.getItem(STORAGE_KEYS.SESSION) || '' }, body: JSON.stringify(products) });
       window.dispatchEvent(new Event('uniquearoma_products_updated'));
     } catch (e) {
       console.error('Failed to save products:', e);
@@ -82,6 +120,7 @@ export const StorageService = {
   saveSettings(settings: SiteSettings): void {
     try {
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      void apiRequest('/settings', { method: 'PUT', headers: { 'x-admin-session': localStorage.getItem(STORAGE_KEYS.SESSION) || '' }, body: JSON.stringify(settings) });
       window.dispatchEvent(new Event('uniquearoma_settings_updated'));
     } catch (e) {
       console.error('Failed to save settings:', e);
@@ -111,6 +150,7 @@ export const StorageService = {
       if (type === 'productView') analytics.productViews++;
       analytics.lastUpdated = new Date().toISOString();
       localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(analytics));
+      void apiRequest('/analytics', { method: 'PUT', body: JSON.stringify(analytics) });
       window.dispatchEvent(new Event('uniquearoma_analytics_updated'));
     } catch (e) {
       console.error('Failed to record click:', e);
@@ -118,15 +158,11 @@ export const StorageService = {
   },
 
   isAdminAuthenticated(): boolean {
-    return localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
+    return Boolean(localStorage.getItem(STORAGE_KEYS.SESSION));
   },
 
   setAdminAuthenticated(status: boolean): void {
-    if (status) {
-      localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.AUTH);
-    }
+    if (!status) void this.logout();
     window.dispatchEvent(new Event('uniquearoma_auth_updated'));
   },
 
