@@ -21,11 +21,6 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({ onSuccess, onCan
     }
   };
 
-  const handleQuickDemoFill = () => {
-    setPassword('aroma2025');
-    setError('');
-  };
-
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-4 bg-[#FDFBF7]">
       <div className="max-w-md w-full bg-white border border-[#D4AF37]/30 rounded-2xl p-8 soft-shadow text-left">
@@ -69,7 +64,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({ onSuccess, onCan
 
           <div>
             <label className="block sans text-xs font-bold uppercase tracking-wider text-[#4A3F35] mb-1.5">
-              Admin Passkey / Master Secret
+              Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2" />
