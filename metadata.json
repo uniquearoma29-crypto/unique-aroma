@@ -1,0 +1,7 @@
+{
+  "name": "Unique Aroma",
+  "description": "Unique Aroma — Artisanal hand-poured scented soy candles, DIY painting kits, and luxury gift hampers with direct WhatsApp ordering and business catalogue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
